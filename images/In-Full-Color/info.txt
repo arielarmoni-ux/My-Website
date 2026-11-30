@@ -6,4 +6,4 @@ Curator: Dan Handel
 Photography: Elie Posner
 
 FILES:
-10 - Visualization by Ariel Armoni
+10 - 3D Visualisation Ariel Armoni
