@@ -2,13 +2,14 @@ const baseURL = window.location.origin;
 const cacheBuster = Math.floor(Date.now() / 86400000);
 
 // נתונים נטענים פעם אחת ומשותפים בין הסיידבר לדף.
+// cache: 'no-cache' – הדפדפן בודק בכל ביקור אם הקובץ השתנה (תשובה קצרה אם לא), כך ששינויים מופיעים מיד.
 // list.txt קובע את הרשימה והסדר. projects.json (נבנה ע"י tools/build_index.py)
 // נותן כותרות ומידות תמונות בבקשה אחת. פרויקט שחסר ב-projects.json נטען כמו קודם מ-info.txt.
 window.portfolioData = (async () => {
     try {
         const [listRes, indexRes] = await Promise.all([
-            fetch(`${baseURL}/list.txt?v=${cacheBuster}`),
-            fetch(`${baseURL}/projects.json?v=${cacheBuster}`).catch(() => null)
+            fetch(`${baseURL}/list.txt?v=${cacheBuster}`, { cache: 'no-cache' }),
+            fetch(`${baseURL}/projects.json?v=${cacheBuster}`, { cache: 'no-cache' }).catch(() => null)
         ]);
         if (!listRes.ok) return { folders: [], projects: [] };
 
@@ -25,7 +26,7 @@ window.portfolioData = (async () => {
         const projects = await Promise.all(folders.map(async (f) => {
             if (index[f]) return { folder: f, title: index[f].title, sizes: index[f].sizes };
             try {
-                const iR = await fetch(`${baseURL}/images/${f}/info.txt?v=${cacheBuster}`);
+                const iR = await fetch(`${baseURL}/images/${f}/info.txt?v=${cacheBuster}`, { cache: 'no-cache' });
                 const title = iR.ok ? (await iR.text()).split('\n')[0].trim() : f;
                 return { folder: f, title };
             } catch {

@@ -116,7 +116,7 @@
                 // אם projects.json כבר יודע כמה תמונות יש – לא צריך לבדוק בשרת
                 const imageCountPromise = knownSizes ? Promise.resolve(knownSizes.length) : countImages(base, folder);
 
-                const res = await fetch(`${base}/images/${folder}/info.txt?v=${cb}`);
+                const res = await fetch(`${base}/images/${folder}/info.txt?v=${cb}`, { cache: 'no-cache' });
                 const fullText = await res.text();
                 
                 const parts = fullText.split("FILES:");
