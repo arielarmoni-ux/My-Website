@@ -29,5 +29,4 @@ FILES:
 20 - Photo by Elie Posner
 21 - Photo by Elie Posner
 22 - Photo by Elie Posner
-23 - 3D Visualisation Ariel Armoni
-
+23 - 3D Visualization by Ariel Armoni

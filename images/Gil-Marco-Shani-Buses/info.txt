@@ -6,4 +6,4 @@ Curator: Aya Miron
 
 FILES:
 01 - Photo by Elie Posner
-02 - 3D Visualisation by Ariel Armoni
+02 - 3D Visualization by Ariel Armoni

@@ -25,4 +25,4 @@ FILES:
 16 - Photo by Elad Sarig
 17 - Photo by Elad Sarig
 18 - Photo by Elad Sarig
-19 - 3D Visualisation Ariel Armoni
+19 - 3D Visualization by Ariel Armoni

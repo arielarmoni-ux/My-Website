@@ -17,5 +17,4 @@ FILES:
 06 - Photo by Elie Posner
 07 - Photo by Elie Posner
 08 - Photo by Elie Posner
-09 - 3D Visualisation Ariel Armoni
-
+09 - 3D Visualization by Ariel Armoni

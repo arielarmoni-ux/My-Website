@@ -17,6 +17,4 @@ FILES:
 10 - Photo by Dor Even-Chen
 11 - Photo by Dor Even-Chen
 12 - Photo by Dor Even-Chen
-13 - 3D Visualisation by Ariel Armoni
-
-
+13 - 3D Visualization by Ariel Armoni
