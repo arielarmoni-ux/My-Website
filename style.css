@@ -1,6 +1,6 @@
 /* style.css - Full Premium Aligned Portfolio Layout (v5 - Aligned Title and Description) */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+/* הפונט Inter נטען מתוך ה-HTML (link + preconnect) – מהיר יותר מ-@import */
 
 :root {
     --bg: #fff; 
@@ -206,13 +206,9 @@ header {
 
 .project-info { 
     padding: 12px 0; 
-    opacity: 0; 
-    transition: opacity 0.4s ease; 
     text-align: left; 
     direction: ltr; 
 }
-
-.project-card:hover .project-info { opacity: 1; }
 
 .project-title { 
     font-size: 11px; 
@@ -810,4 +806,74 @@ body:not(.project-ready) .carousel-arrow {
 .carousel-container.resizing .carousel-arrow,
 .carousel-container.resizing .next-project-label {
     transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+}
+
+/* =========================================
+   PROJECT PAGE – MOBILE & TABLET (up to 1099px)
+   התמונות אחת מתחת לשנייה, ופרטי הפרויקט מופיעים אחרי התמונה הראשונה
+   (ה-JS מעביר את .project-bottom-text לתוך הרצף).
+   ========================================= */
+@media (max-width: 1099px) {
+    .project-top-text,
+    .project-bottom-text {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 5% !important;
+        padding-right: 5% !important;
+    }
+
+    .carousel-container {
+        padding: 0 !important;
+        margin-bottom: 40px !important;
+        width: 100% !important;
+    }
+
+    .carousel-track-wrapper {
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    .carousel-track {
+        flex-direction: column !important;
+        transform: none !important;
+        gap: 35px !important;
+    }
+
+    .carousel-slide {
+        height: auto !important;
+        min-height: auto !important;
+        flex: none !important;
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .carousel-slide > img,
+    .carousel-slide .gallery-figure img {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin-bottom: 12px !important;
+        padding-left: 5% !important;
+        padding-right: 5% !important;
+    }
+
+    .carousel-slide .gallery-figure {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .photo-credit {
+        padding-left: 5% !important;
+    }
+
+    .carousel-arrow, .carousel-dots, .next-project-label {
+        display: none !important;
+    }
+
+    /* פרטי הפרויקט בתוך רצף התמונות */
+    .carousel-track > .project-bottom-text {
+        margin: 0 !important;
+        width: 100% !important;
+    }
 }

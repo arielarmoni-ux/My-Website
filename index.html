@@ -21,6 +21,9 @@
 
     <link rel="canonical" href="https://arielarmoni.com/">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>A</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <script data-goatcounter="https://arielarmoni.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -55,7 +58,7 @@
                 const { projects } = await window.portfolioData;
 
                 const fragment = document.createDocumentFragment();
-                projects.forEach(project => {
+                projects.forEach((project, i) => {
                     const card = document.createElement('a');
                     card.href = `project.html?folder=${project.folder}`;
                     card.className = 'project-card';
@@ -66,7 +69,9 @@
                     const img = document.createElement('img');
                     img.src = `${baseURL}/images/${project.folder}/cover.webp`;
                     img.alt = `${project.title} - Exhibition Design by Ariel Armoni`;
-                    img.loading = 'lazy';
+                    // השורה הראשונה נטענת מיד, השאר כשמתקרבים אליהן
+                    img.loading = i < 10 ? 'eager' : 'lazy';
+                    if (i < 5) img.fetchPriority = 'high';
                     img.decoding = 'async';
                     img.width = 400;
                     img.height = 300;

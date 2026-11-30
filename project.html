@@ -14,6 +14,9 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>A</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -50,8 +53,25 @@
         </main>
     </div>
 
+    <script>
+        // מתחילים להוריד את התמונה הראשונה מיד, עוד לפני שהנתונים נטענים
+        (function () {
+            const f = new URLSearchParams(window.location.search).get('folder');
+            if (!f) return;
+            const l = document.createElement('link');
+            l.rel = 'preload';
+            l.as = 'image';
+            l.href = `images/${f}/01.webp`;
+            l.fetchPriority = 'high';
+            document.head.appendChild(l);
+        })();
+    </script>
     <script src="sidebar.js"></script>
     <script>
+        // מובייל וטאבלט: התמונות אחת מתחת לשנייה. מחשב (1100px ומעלה): קרוסלה
+        const stackedMQ = window.matchMedia('(max-width: 1099px)');
+        const isStacked = () => stackedMQ.matches;
+
         // סופר כמה תמונות רצופות (01.webp, 02.webp ...) יש בתיקייה.
         // בודק קבוצות של 12 במקביל ועוצר בתמונה החסרה הראשונה.
         async function countImages(base, folder, max = 50, batchSize = 12) {
@@ -80,8 +100,9 @@
             if (!folder) return;
 
             try {
-                const { folders } = await window.portfolioData;
+                const { folders, projects } = await window.portfolioData;
                 const idx = folders.indexOf(folder);
+                const knownSizes = (projects.find(p => p.folder === folder) || {}).sizes;
 
                 if (idx !== -1) {
                     document.getElementById('prev-project').href = `project.html?folder=${folders[idx <= 0 ? folders.length - 1 : idx - 1]}`;
@@ -92,7 +113,8 @@
                 const cb = typeof cacheBuster !== 'undefined' ? cacheBuster : Date.now();
 
                 // מתחילים לספור תמונות כבר עכשיו, במקביל לטעינת info.txt
-                const imageCountPromise = countImages(base, folder);
+                // אם projects.json כבר יודע כמה תמונות יש – לא צריך לבדוק בשרת
+                const imageCountPromise = knownSizes ? Promise.resolve(knownSizes.length) : countImages(base, folder);
 
                 const res = await fetch(`${base}/images/${folder}/info.txt?v=${cb}`);
                 const fullText = await res.text();
@@ -196,7 +218,7 @@
 
                 // עדכון: היישור הדינמי עובד עכשיו גם על הכותרת וגם על הטקסט התחתון!
                 function alignTextToImage() {
-                    if (window.innerWidth <= 768) {
+                    if (isStacked()) {
                         document.querySelectorAll('.project-top-text, .project-bottom-text').forEach(el => {
                             el.style.maxWidth = '100%';
                         });
@@ -207,7 +229,7 @@
 
                 // מיישר את רוחב הטקסט לרוחב התמונה הפעילה מיד (בלי השהיה)
                 function alignNow() {
-                    if (window.innerWidth <= 768) return;
+                    if (isStacked()) return;
                     const activeSlide = document.querySelectorAll('.carousel-slide')[currentIndex];
                     if (activeSlide) {
                         const img = activeSlide.querySelector('img');
@@ -285,6 +307,7 @@
                 }
 
                 function updateCarousel() {
+                    loadAround(currentIndex);
                     track.style.transform = `translateX(-${currentIndex * 100}%)`;
                     document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
                         dot.classList.toggle('active', index === currentIndex);
@@ -315,7 +338,7 @@
                 document.addEventListener('keydown', (e) => {
                     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
                     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
-                    if (window.innerWidth <= 768 || totalSlides <= 1) return;
+                    if (isStacked() || totalSlides <= 1) return;
                     if (e.key === 'ArrowRight' && nextProjectHref && isLastSlide()) {
                         e.preventDefault();
                         goToNextProject();
@@ -365,6 +388,7 @@
                 const imageCount = await imageCountPromise;
 
                 // שלב 2: בונים את כל השקופיות והנקודות בבת אחת
+                const slideImages = [];
                 for (let i = 1; i <= imageCount; i++) {
                     const imgNum = i.toString().padStart(2, '0');
                     const img = document.createElement('img');
@@ -373,6 +397,13 @@
                     img.addEventListener('load', () => {
                         img.style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
                     }, { once: true });
+                    // מידות ידועות מראש – הדפדפן שומר מקום לתמונה בפרופורציה הנכונה, בלי קפיצות
+                    const size = knownSizes && knownSizes[i - 1];
+                    if (size) {
+                        img.width = size[0];
+                        img.height = size[1];
+                        img.style.setProperty('--ar', size[0] / size[1]);
+                    }
                     if (i === 1) {
                         img.fetchPriority = 'high';
                         firstImageReady = new Promise(resolve => {
@@ -380,7 +411,9 @@
                             img.addEventListener('error', resolve, { once: true });
                         });
                     }
-                    img.src = `${base}/images/${folder}/${imgNum}.webp`;
+                    // התמונה נטענת רק כשצריך אותה (ראו loadImage למטה)
+                    img.dataset.src = `${base}/images/${folder}/${imgNum}.webp`;
+                    slideImages.push(img);
 
                     let finalCredit = "";
                     if (creditsMap[imgNum]) {
@@ -405,6 +438,51 @@
                     }
                 }
 
+                // טעינת תמונות:
+                // מובייל/טאבלט – הדפדפן טוען כל תמונה כשהיא מתקרבת למסך (loading=lazy).
+                // מחשב – התמונה הנוכחית ושתיים אחריה, ועוד כשמתקדמים בקרוסלה.
+                function loadImage(i) {
+                    const img = slideImages[i];
+                    if (img && img.dataset.src) {
+                        img.src = img.dataset.src;
+                        delete img.dataset.src;
+                    }
+                }
+                loadAround = function (center) {
+                    for (let i = center - 1; i <= center + 2; i++) loadImage(i);
+                };
+                function applyLoadingMode() {
+                    if (isStacked()) {
+                        slideImages.forEach((img, i) => {
+                            if (i > 0) img.loading = 'lazy';
+                            loadImage(i);
+                        });
+                    } else {
+                        loadAround(currentIndex);
+                    }
+                }
+
+                // מובייל/טאבלט: פרטי הפרויקט מופיעים מיד אחרי התמונה הראשונה.
+                // מחשב: נשארים בעמודת הטקסט, כמו היום.
+                const detailsEl = document.querySelector('.project-bottom-text');
+                const navBottomEl = document.querySelector('.project-nav-bottom');
+                function placeDetails() {
+                    const firstSlide = track.firstElementChild;
+                    if (isStacked() && firstSlide) {
+                        if (detailsEl.parentElement !== track) firstSlide.after(detailsEl);
+                    } else if (detailsEl.parentElement === track) {
+                        navBottomEl.before(detailsEl);
+                    }
+                }
+
+                applyLoadingMode();
+                placeDetails();
+                stackedMQ.addEventListener('change', () => {
+                    applyLoadingMode();
+                    placeDetails();
+                    alignTextToImage();
+                });
+
                 // מחכים לתמונה הראשונה ולפונט (עד 2.5 שניות לכל היותר), מיישרים, ורק אז חושפים
                 const timeout = new Promise(r => setTimeout(r, 2500));
                 await Promise.race([
@@ -418,6 +496,7 @@
 
         // התוכן מוסתר עד שהכול מוכן, ואז מופיע בבת אחת – בלי קפיצות
         let firstImageReady = Promise.resolve();
+        let loadAround = () => {};
         function revealProject() {
             requestAnimationFrame(() => {
                 document.body.classList.add('project-ready');
