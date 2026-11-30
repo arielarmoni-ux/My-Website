@@ -3,3 +3,6 @@ Client: Museum Villa Stuck, Munich
 Year: 2017
 Curator: Verena Hein
 Photography: Jann Aververser
+
+FILES:
+10 - Visualization by Ariel Armoni
